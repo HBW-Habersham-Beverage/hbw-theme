@@ -5,7 +5,7 @@
  Author:       Computer Networking Resources
  Author URI:   https://cnrit.com
  Template:     bb-theme
- Version:      1.0.0
+ Version:      1.0.2
  Text Domain:  hbw-theme
 */
 
@@ -335,4 +335,86 @@ html {
     .fl-builder-content[data-type="footer"] .fl-col {
         text-align: center;
     }
+}
+
+/* ==========================================================================
+   8. Hero Video Fallback (touch devices, tablets, reduced motion)
+
+   Homepage hero (page 1079):
+   - Video row:   .fl-node-velg5w7ms4rf (.fl-row-bg-video, desktop/large)
+   - Photo row:   .fl-node-7df0ju9218oq (.fl-row-bg-photo, medium/mobile)
+
+   Beaver Builder's width-only visibility breaks on iPad:
+   - Landscape iPads are 1024-1366px wide, so they get the video row.
+   - BB's JS "_isMobile" UA check misses iPadOS, which sends a desktop
+     (Macintosh) user agent, so the 63MB background MP4 downloads anyway.
+   - The photo row uses background-attachment: fixed, which iPadOS Safari
+     renders badly, and BB's 100vh hacks only cover the exact 768x1024 /
+     1024x768 sizes.
+
+   Fix: on any coarse-pointer (touch-primary) device or with reduced
+   motion, hide the video row and always show the photo row. Fix the
+   photo row's attachment/height for Safari's on-screen chrome.
+   hbw-hero-fallback.js adds .hbw-hero-photo-fallback to <html> for
+   cases media queries miss (e.g. iPad with trackpad reported as fine
+   pointer) and strips the <video> element so it never downloads.
+   ========================================================================== */
+
+@media (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .fl-node-velg5w7ms4rf {
+        display: none !important;
+    }
+
+    .fl-node-7df0ju9218oq {
+        display: block !important;
+    }
+
+    .fl-node-velg5w7ms4rf .fl-bg-video,
+    .fl-node-velg5w7ms4rf .fl-bg-video-play-pause {
+        display: none !important;
+    }
+
+    .fl-node-7df0ju9218oq > .fl-row-content-wrap {
+        background-attachment: scroll !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        min-height: 100vh !important;
+        min-height: 100svh !important;
+        min-height: 100dvh !important;
+    }
+}
+
+/* Narrow viewports: BB already swaps to the photo row at <= 992px
+   (fl-visible-medium/mobile), but the fixed attachment and 100vh
+   height still apply there. Normalise both; hide the video row
+   explicitly as belt-and-braces. */
+@media (max-width: 992px) {
+    .fl-node-velg5w7ms4rf {
+        display: none !important;
+    }
+
+    .fl-node-7df0ju9218oq > .fl-row-content-wrap {
+        background-attachment: scroll !important;
+        min-height: 100vh !important;
+        min-height: 100svh !important;
+        min-height: 100dvh !important;
+    }
+}
+
+/* JS-detected fallback (see hbw-hero-fallback.js) */
+html.hbw-hero-photo-fallback .fl-node-velg5w7ms4rf {
+    display: none !important;
+}
+
+html.hbw-hero-photo-fallback .fl-node-7df0ju9218oq {
+    display: block !important;
+}
+
+html.hbw-hero-photo-fallback .fl-node-7df0ju9218oq > .fl-row-content-wrap {
+    background-attachment: scroll !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    min-height: 100dvh !important;
 }
